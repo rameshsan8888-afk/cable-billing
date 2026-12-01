@@ -18,7 +18,7 @@ h2{font-size:1.05rem;margin:8px 0}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
 button,.btn,input,select,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);padding:9px 10px;background:var(--card);color:var(--fg);max-width:100%}
 button,.btn{cursor:pointer;text-decoration:none;text-align:center;font-weight:600}
-.row>#lang{flex:0 0 auto;width:auto;margin-bottom:10px;padding:6px}
+#lang{width:auto;margin-bottom:10px}
 nav button{padding:8px 2px;font-size:13px}
 nav button[aria-selected=true],.primary{background:var(--main);color:var(--on);border-color:var(--main)}
 .ok{background:var(--ok);color:var(--on);border-color:var(--ok)}
@@ -135,7 +135,7 @@ const clean=p=>{let d=p.replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d
 function applyLang(){const en=db.lang==="en";document.querySelectorAll("[data-en]").forEach(e=>{if(e.dataset.ta===undefined)e.dataset.ta=e.textContent;e.textContent=en?e.dataset.en:e.dataset.ta});
  document.querySelectorAll("[data-ph]").forEach(e=>{if(e.dataset.taph===undefined)e.dataset.taph=e.placeholder;e.placeholder=en?e.dataset.ph:e.dataset.taph});$("lang").value=en?"en":"ta"}
 function info(c,m){const p=c.pay[m];const due=p?p.due:total(c),paid=p?p.amt:0;return{p,due,paid,bal:Math.max(due-paid,0)}}
-function message(c,m){function message(c,m){c={...c,name:c.name+" Sir/Madam"};const i=... const i=info(c,m),who=db.biz?`📺 ${db.biz}\n\n`:"",mon=dmy(m),box=(c.box?`\nBox No: ${c.box}`:"")+(chText(c)?`\nChannels: ${chText(c)}`:""),last=parts(i.p).slice(-1)[0],rem=(c.remind||{})[m];
+function message(c,m){const i=info(c,m),who=db.biz?`📺 ${db.biz}\n\n`:"",mon=dmy(m),box=(c.box?`\nBox No: ${c.box}`:"")+(chText(c)?`\nChannels: ${chText(c)}`:""),last=parts(i.p).slice(-1)[0],rem=(c.remind||{})[m];
  if(i.bal===0)return who+T(`வணக்கம் ${c.name},\n${mon} மாத கேபிள் TV கட்டணம் ₹${i.paid} பெறப்பட்டது.\nதேதி: ${dmy(i.p.date)}\nPayment: ${parts(i.p).map(x=>modeName(x.mode)+" ₹"+x.amt).join(", ")}\nTotal: ₹${i.due}${box}\nPackage: ${c.pack}\nநன்றி!`,`Dear ${c.name},\nReceived ₹${i.paid} for your ${mon} cable TV bill.\nDate: ${dmy(i.p.date)}\nPayment: ${parts(i.p).map(x=>modeName(x.mode)+" ₹"+x.amt).join(", ")}\nTotal: ₹${i.due}${box}\nPackage: ${c.pack}\nThank you!`);
  return who+T(`வணக்கம் ${c.name},\n${mon} மாத கேபிள் TV கட்டண பாக்கி ₹${i.bal}.${i.paid?" (பெற்றது ₹"+i.paid+")":""}${box}\nPackage: ${c.pack}\nTotal: ₹${i.due}${rem?"\nசெலுத்த நினைவூட்டல் தேதி: "+dmy(rem):""}\nதயவுசெய்து செலுத்தவும். நன்றி!`,`Dear ${c.name},\nYour ${mon} cable TV bill balance is ₹${i.bal}.${i.paid?" (Received ₹"+i.paid+")":""}${box}\nPackage: ${c.pack}\nTotal: ₹${i.due}${rem?"\nReminder date: "+dmy(rem):""}\nPlease pay. Thank you!`)}
 function card(c,m){const i=info(c,m),d=el("div",null,"card");
@@ -166,7 +166,7 @@ function render(){const m=$("month").value||today().slice(0,7),streets=[...new S
  let got=0,bal=0,n=0;area.forEach(c=>{const i=info(c,m);got+=i.paid;bal+=i.bal;if(!i.bal)n++});
  let cash=0,upi=0,day=0;area.forEach(c=>{parts(c.pay[m]).forEach(x=>{if(x.mode==="cash")cash+=x.amt;if(x.mode==="upi")upi+=x.amt});Object.values(c.pay).forEach(p=>parts(p).forEach(x=>{if(x.date===today())day+=x.amt}))});
  const tot=got+bal;
- $("stats").replaceChildren(...[(...[[T("மொத்த வாடிக்கையாளர்","Total customers"),area.length,""],[T("வசூல்",[T("வசூல்","Collected"),"₹"+got,"paid"],[T("பாக்கி","Pending"),"₹"+bal,"due"],[T("கட்டியவர்","Paid"),n,""],[T("கட்ட வேண்டியவர்","Not paid"),area.length-n,""],["💵 Cash","₹"+cash,""],["📱 UPI","₹"+upi,""],[T("மொத்தத் தொகை","Total amount"),"₹"+tot,""],[T("இன்றைய வசூல்","Today's collection"),"₹"+day,"paid"]].map(([k,v,cl])=>{const d=el("div",k);d.append(el("b",v,cl));return d}));
+ $("stats").replaceChildren(...[[T("வசூல்","Collected"),"₹"+got,"paid"],[T("பாக்கி","Pending"),"₹"+bal,"due"],[T("கட்டியவர்","Paid"),n,""],[T("கட்ட வேண்டியவர்","Not paid"),area.length-n,""],["💵 Cash","₹"+cash,""],["📱 UPI","₹"+upi,""],[T("மொத்தத் தொகை","Total amount"),"₹"+tot,""],[T("இன்றைய வசூல்","Today's collection"),"₹"+day,"paid"]].map(([k,v,cl])=>{const d=el("div",k);d.append(el("b",v,cl));return d}));
  const show=area.filter(c=>(c.name.toLowerCase().includes(q)||c.phone.includes(q)||(c.box||"").toLowerCase().includes(q))&&(!f||(f==="remind"?info(c,m).bal>0&&!!(c.remind||{})[m]&&c.remind[m]<=today():(info(c,m).bal?"due":"paid")===f))).sort((a,b)=>a.street.localeCompare(b.street)||a.name.localeCompare(b.name));
  $("list").replaceChildren(...show.map(c=>card(c,m)));
  if(!show.length)$("list").append(el("p",db.cust.length?T("பொருத்தமானவர் யாரும் இல்லை.","No matching customers."):T("இன்னும் யாரும் இல்லை. ➕ புதியவர் அழுத்திச் சேர்க்கவும்.","No customers yet. Tap ➕ Add."),"card mut"));
