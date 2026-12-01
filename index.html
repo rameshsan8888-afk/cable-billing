@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ta">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14477d">
+<link rel="icon" href="icon-192.png">
+<title>கேபிள் பில் வசூல்</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--card:#fff;--fg:#14213d;--mut:#586377;--line:#d8dfe9;--main:#14477d;--ok:#167347;--due:#b3361f;--wa:#0f6b45;--on:#fff}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 "Noto Sans Tamil",Latha,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.45rem;margin:0 0 6px;color:var(--main);flex:1;min-width:0;overflow-wrap:anywhere}
+h2{font-size:1.05rem;margin:8px 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+button,.btn,input,select,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);padding:9px 10px;background:var(--card);color:var(--fg);max-width:100%}
+button,.btn{cursor:pointer;text-decoration:none;text-align:center;font-weight:600}
+#lang{width:auto;margin-bottom:10px}
+nav button{padding:8px 2px;font-size:13px}
+nav button[aria-selected=true],.primary{background:var(--main);color:var(--on);border-color:var(--main)}
+.ok{background:var(--ok);color:var(--on);border-color:var(--ok)}
+.wa{background:var(--wa);color:var(--on);border-color:var(--wa)}
+.danger{color:var(--due)}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px}
+label input,label select{display:block;width:100%;margin-top:4px;font-weight:400}
+form,.stack{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.between{justify-content:space-between}
+.row>input,.row>select{flex:1 1 140px;min-width:0}
+.mut{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:0 8px}
+.paid{color:var(--ok)}.due{color:var(--due)}
+#msg{min-height:1.6em;font-weight:600;color:var(--due)}
+textarea{width:100%;min-height:110px}
+fieldset{margin:0;min-width:0}#chpick label{display:flex;gap:8px;align-items:center;padding:6px 0;font-weight:400}#chpick input{width:20px;height:20px;margin:0;flex:none;display:inline-block}#total{font-size:1.3rem}
+</style>
+<div class="wrap">
+<div class="row between"><h1 id="title"></h1><select id="lang" aria-label="Language / மொழி"><option value="ta">தமிழ்</option><option value="en">English</option></select></div>
+<div class="row between" style="margin-bottom:10px"><span class="mut" id="sub"></span><button type="button" id="nedit" aria-expanded="false">✏️ Network Name</button></div>
+<div class="card stack" id="nbox" hidden><label><span data-en="Your network name">உங்கள் Network Name</span><input id="biz" placeholder="Network Name type செய்யவும்" data-ph="Type your network name"></label><button type="button" id="nsave" class="primary" data-en="Save name">பெயரைச் சேமி</button></div>
+<nav id="nav">
+<button data-t="collect" aria-selected="true" data-en="💰 Collect">💰 வசூல்</button>
+<button data-t="add" data-en="➕ Add">➕ புதியவர்</button>
+<button data-t="packs">📦 Package</button>
+<button data-t="backup" data-en="💾 Backup">💾 Backup</button>
+</nav>
+<p id="msg" role="status"></p>
+
+<section id="collect">
+<label><span data-en="Bill month">பில் மாதம்</span><input type="month" id="month"></label>
+<div class="stats" id="stats"></div>
+<div class="row"><input id="search" placeholder="🔍 பெயர் / phone / box" data-ph="🔍 Name / phone / box" aria-label="தேடு"><select id="street" aria-label="தெரு"></select><select id="status" aria-label="நிலை"><option value="" data-en="Everyone">எல்லோரும்</option><option value="due" data-en="Pending">பாக்கி உள்ளவர்</option><option value="paid" data-en="Paid">கட்டியவர்</option><option value="remind" data-en="Reminder due">நினைவூட்ட வேண்டியவர்</option></select></div>
+<div id="list" style="margin-top:10px"></div>
+</section>
+
+<section id="add" hidden>
+<h2 id="formTitle" data-en="New customer">புதிய வாடிக்கையாளர்</h2>
+<form id="cform" novalidate>
+<label><span data-en="Box number">Box number (பெட்டி எண்)</span><input id="box" autocapitalize="characters"></label>
+<label><span data-en="Name">பெயர் (Name)</span><input id="name"></label>
+<label><span data-en="Street">தெரு (Street)</span><input id="st" list="streets"></label><datalist id="streets"></datalist>
+<label><span data-en="Phone number">Phone number</span><input id="phone" inputmode="numeric" placeholder="10 இலக்கம்" data-ph="10 digits"></label>
+<label><span data-en="WhatsApp number">WhatsApp number</span><input id="wapp" inputmode="numeric" placeholder="காலியாக விட்டால் phone number" data-ph="Empty = same as phone"></label>
+<label><span data-en="Package">Package</span><select id="pack"></select></label>
+<label><span data-en="Package amount ₹">Package தொகை ₹</span><input id="amount" type="number" min="1" inputmode="numeric"></label>
+<fieldset class="card"><legend data-en="Extra channels">கூடுதல் Channel</legend><div id="chpick"></div></fieldset>
+<div class="card row between"><b data-en="Total monthly amount">மொத்த மாதத் தொகை (Total)</b><b id="total">₹0</b></div>
+<button class="primary" data-en="Save">சேமி</button>
+<button type="button" id="cancel" hidden data-en="Cancel">ரத்து</button>
+</form>
+</section>
+
+<section id="packs" hidden>
+<h2 data-en="Package list">Package பட்டியல்</h2>
+<p class="mut" data-en="Add or delete packages here.">Package-களை இங்கே சேர்க்கலாம், நீக்கலாம்.</p>
+<form id="pform" class="card" novalidate>
+<label><span data-en="Package name">Package பெயர்</span><input id="pname"></label>
+<label><span data-en="Monthly price ₹">மாத விலை ₹</span><input id="pprice" type="number" min="1" inputmode="numeric"></label>
+<button class="primary" data-en="Add package">Package சேர்</button>
+</form>
+<div id="plist"></div>
+<h2 data-en="Channels (extra)">Channel (கூடுதல்)</h2>
+<form id="chform" class="card" novalidate>
+<label><span data-en="Channel name">Channel பெயர்</span><input id="chname"></label>
+<label><span data-en="Monthly price ₹">மாத விலை ₹</span><input id="chprice" type="number" min="1" inputmode="numeric"></label>
+<button class="primary" data-en="Add channel">Channel சேர்</button>
+</form>
+<div id="chlist"></div>
+</section>
+
+<section id="backup" hidden>
+<div class="card stack">
+<h2>Backup</h2>
+<p class="mut" data-en="Data stays only in this browser. Take a backup after each day and save it somewhere only you can see.">தகவல் இந்த browser-ல் மட்டுமே இருக்கும். தினமும் வசூல் முடிந்ததும் Backup எடுத்து, உங்களுக்கு மட்டும் தெரியும் இடத்தில் சேமிக்கவும்.</p>
+<button id="bmake" class="primary" data-en="Make backup (copy)">Backup எடு (copy)</button>
+<textarea id="btext" aria-label="Backup text" placeholder="மீட்டெடுக்க, சேமித்த backup-ஐ இங்கே paste செய்யவும்" data-ph="To restore, paste your saved backup here"></textarea>
+<button id="brestore" data-en="Restore backup">Backup-ஐ மீட்டெடு</button>
+<div id="confirm" class="row" hidden><span class="due" data-en="Current data will be replaced. Sure?">இப்போதுள்ள தகவல் மாற்றப்படும். உறுதியா?</span><button id="yes" class="danger" data-en="Yes">ஆம்</button><button id="no" data-en="No">வேண்டாம்</button></div>
+</div>
+</section>
+</div>
+<script>
+const DEF=[200,250,300,350];
+const $=id=>document.getElementById(id), KEY="cableBill1";
+let db={biz:"",packs:[],channels:[],cust:[]}, editId=null, open=null, delId=null, pending=null;
+const T=(ta,en)=>db.lang==="en"?en:ta;
+const valid=d=>d&&Array.isArray(d.cust)&&Array.isArray(d.packs);
+try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))db=s}catch(e){}
+function say(t){$("msg").textContent=t;if(t)$("msg").scrollIntoView({block:"nearest"})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){say(T("⚠️ சேமிக்க முடியவில்லை! Private mode-ஐ மூடவும்.","⚠️ Could not save! Close private mode."));return false}}
+function migrate(){db.channels=db.channels||[];if(!db.v4){db.packs=db.packs.filter(p=>!p.name.includes("(மாதிரி)"));DEF.forEach(v=>{if(!db.packs.some(p=>p.price===v))db.packs.push({name:`₹${v} Package`,price:v})});db.packs.sort((a,b)=>a.price-b.price);db.v4=true}}
+migrate();
+const total=c=>c.amount+(c.ch||[]).reduce((t,x)=>t+x.price,0);
+const chText=c=>(c.ch||[]).map(x=>`${x.name} (₹${x.price})`).join(", ");
+const parts=p=>p?p.parts||[{amt:p.amt,date:p.date,mode:""}]:[];
+const modeName=m=>m==="upi"?"UPI":m==="cash"?"Cash":"-";
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+$("month").value=today().slice(0,7);
+const dmy=s=>s.split("-").reverse().join("-");
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclick=fn;return b}
+function link(text,href,cls){const a=el("a",text,"btn "+cls);a.href=href;a.target="_blank";a.rel="noopener";return a}
+function tab(t){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==t);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));say("")}
+$("nav").onclick=e=>{const t=e.target.dataset.t;if(t){if(t==="add")resetForm();tab(t)}};
+const phoneOk=p=>/^[6-9]\d{9}$/.test(p);
+const clean=p=>{let d=p.replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d[0]==="0")d=d.slice(1);return d};
+function applyLang(){const en=db.lang==="en";document.querySelectorAll("[data-en]").forEach(e=>{if(e.dataset.ta===undefined)e.dataset.ta=e.textContent;e.textContent=en?e.dataset.en:e.dataset.ta});
+ document.querySelectorAll("[data-ph]").forEach(e=>{if(e.dataset.taph===undefined)e.dataset.taph=e.placeholder;e.placeholder=en?e.dataset.ph:e.dataset.taph});$("lang").value=en?"en":"ta"}
+function info(c,m){const p=c.pay[m];const due=p?p.due:total(c),paid=p?p.amt:0;return{p,due,paid,bal:Math.max(due-paid,0)}}
+function message(c,m){const i=info(c,m),who=db.biz?`📺 ${db.biz}\n\n`:"",mon=dmy(m),box=(c.box?`\nBox No: ${c.box}`:"")+(chText(c)?`\nChannels: ${chText(c)}`:""),last=parts(i.p).slice(-1)[0],rem=(c.remind||{})[m];
+ if(i.bal===0)return who+T(`வணக்கம் ${c.name},\n${mon} மாத கேபிள் TV கட்டணம் ₹${i.paid} பெறப்பட்டது.\nதேதி: ${dmy(i.p.date)}\nPayment: ${parts(i.p).map(x=>modeName(x.mode)+" ₹"+x.amt).join(", ")}\nTotal: ₹${i.due}${box}\nPackage: ${c.pack}\nநன்றி!`,`Dear ${c.name},\nReceived ₹${i.paid} for your ${mon} cable TV bill.\nDate: ${dmy(i.p.date)}\nPayment: ${parts(i.p).map(x=>modeName(x.mode)+" ₹"+x.amt).join(", ")}\nTotal: ₹${i.due}${box}\nPackage: ${c.pack}\nThank you!`);
+ return who+T(`வணக்கம் ${c.name},\n${mon} மாத கேபிள் TV கட்டண பாக்கி ₹${i.bal}.${i.paid?" (பெற்றது ₹"+i.paid+")":""}${box}\nPackage: ${c.pack}\nTotal: ₹${i.due}${rem?"\nசெலுத்த நினைவூட்டல் தேதி: "+dmy(rem):""}\nதயவுசெய்து செலுத்தவும். நன்றி!`,`Dear ${c.name},\nYour ${mon} cable TV bill balance is ₹${i.bal}.${i.paid?" (Received ₹"+i.paid+")":""}${box}\nPackage: ${c.pack}\nTotal: ₹${i.due}${rem?"\nReminder date: "+dmy(rem):""}\nPlease pay. Thank you!`)}
+function card(c,m){const i=info(c,m),d=el("div",null,"card");
+ const h=el("div",null,"row between");h.append(el("b",c.name),el("span",i.bal===0?T("✓ கட்டியாச்சு","✓ Paid"):i.paid?T("பாதி ₹"+i.bal+" பாக்கி","Part paid, ₹"+i.bal+" due"):T("பாக்கி ₹"+i.bal,"Due ₹"+i.bal),"tag "+(i.bal?"due":"paid")));
+ d.append(h,el("div",`📦 Box: ${c.box||"-"}`),el("div",`${c.street} • ${c.phone}`,"mut"),el("div",`${c.pack} • ₹${c.amount}`,"mut"));
+ if(chText(c))d.append(el("div","📡 "+chText(c),"mut"));
+ d.append(el("b",`Total: ₹${i.due}`));
+ parts(i.p).forEach(x=>d.append(el("div",`✔ ₹${x.amt} • ${dmy(x.date)} • ${modeName(x.mode)}`,"mut")));
+ const rem=(c.remind||{})[m];
+ if(i.bal){const l=el("label",T("📅 நினைவூட்டல் தேதி","📅 Reminder date")),x=el("input");x.type="date";x.value=rem||"";x.onchange=()=>{c.remind=c.remind||{};c.remind[m]=x.value;save();render()};l.append(x);d.append(l);
+  if(rem&&rem<=today())d.append(el("div",T("🔔 நினைவூட்ட வேண்டிய நாள்!","🔔 Reminder due!"),"due"))}
+ const r=el("div",null,"row"),t=encodeURIComponent(message(c,m));
+ if(i.bal)r.append(btn(T("💵 பணம் வாங்கு","💵 Collect"),()=>{open=open===c.id?null:c.id;render()},"ok"));
+ r.append(link("WhatsApp",`https://wa.me/91${c.wapp}?text=${t}`,"wa"),link("SMS",`sms:+91${c.phone}?body=${t}`,""),btn(T("✏️ திருத்து","✏️ Edit"),()=>edit(c)));
+ if(i.p)r.append(btn(T("↩️ வசூல் நீக்கு","↩️ Undo payment"),()=>{delId="p"+c.id;render()}));
+ d.append(r);
+ if(delId==="p"+c.id){const q=el("div",null,"row");q.append(el("span",T("இந்த மாத வசூல் பதிவை நீக்கவா?","Delete this month's payment?"),"due"),btn(T("ஆம்","Yes"),()=>{delete c.pay[m];delId=null;save();render()},"danger"),btn(T("வேண்டாம்","No"),()=>{delId=null;render()}));d.append(q)}
+ if(open===c.id&&i.bal){const f=el("div",null,"stack");const a=el("input");a.type="number";a.value=i.bal;const dt=el("input");dt.type="date";dt.value=today();
+  const l1=el("label",T("வாங்கிய தொகை ₹","Amount received ₹")),l2=el("label",T("தேதி (Date)","Date"));l1.append(a);l2.append(dt);
+  const md=el("select");md.add(new Option(T("தேர்வு செய்யவும்","Select"),""));md.add(new Option("💵 Cash","cash"));md.add(new Option("📱 UPI","upi"));const l3=el("label",T("Cash அல்லது UPI","Cash or UPI"));l3.append(md);
+  f.append(l1,l2,l3,btn(T("✅ வசூலைச் சேமி","✅ Save payment"),()=>{const v=Number(a.value);if(!(v>0&&v<=i.bal))return say(T(`⚠️ 1 முதல் ${i.bal} வரை தொகை போடவும்.`,`⚠️ Enter an amount from 1 to ${i.bal}.`));if(!dt.value)return say(T("⚠️ தேதி போடவும்.","⚠️ Enter the date."));if(!md.value)return say(T("⚠️ Cash அல்லது UPI தேர்வு செய்யவும்.","⚠️ Choose Cash or UPI."));c.pay[m]={due:i.due,amt:i.paid+v,date:dt.value,parts:[...parts(i.p),{amt:v,date:dt.value,mode:md.value}]};open=null;if(save())say("");render()},"primary"));d.append(f)}
+ return d}
+function render(){const m=$("month").value||today().slice(0,7),streets=[...new Set(db.cust.map(c=>c.street))].sort(),cur=$("street").value;
+ $("street").replaceChildren(new Option(T("எல்லாத் தெரு","All streets"),""),...streets.map(s=>new Option(s,s)));$("street").value=streets.includes(cur)?cur:"";
+ $("streets").replaceChildren(...streets.map(s=>new Option(s,s)));
+ const q=$("search").value.trim().toLowerCase(),s=$("street").value,f=$("status").value;
+ const area=db.cust.filter(c=>!s||c.street===s);
+ let got=0,bal=0,n=0;area.forEach(c=>{const i=info(c,m);got+=i.paid;bal+=i.bal;if(!i.bal)n++});
+ let cash=0,upi=0,day=0;area.forEach(c=>{parts(c.pay[m]).forEach(x=>{if(x.mode==="cash")cash+=x.amt;if(x.mode==="upi")upi+=x.amt});Object.values(c.pay).forEach(p=>parts(p).forEach(x=>{if(x.date===today())day+=x.amt}))});
+ const tot=got+bal;
+ $("stats").replaceChildren(...[[T("வசூல்","Collected"),"₹"+got,"paid"],[T("பாக்கி","Pending"),"₹"+bal,"due"],[T("கட்டியவர்","Paid"),n,""],[T("கட்ட வேண்டியவர்","Not paid"),area.length-n,""],["💵 Cash","₹"+cash,""],["📱 UPI","₹"+upi,""],[T("மொத்தத் தொகை","Total amount"),"₹"+tot,""],[T("இன்றைய வசூல்","Today's collection"),"₹"+day,"paid"]].map(([k,v,cl])=>{const d=el("div",k);d.append(el("b",v,cl));return d}));
+ const show=area.filter(c=>(c.name.toLowerCase().includes(q)||c.phone.includes(q)||(c.box||"").toLowerCase().includes(q))&&(!f||(f==="remind"?info(c,m).bal>0&&!!(c.remind||{})[m]&&c.remind[m]<=today():(info(c,m).bal?"due":"paid")===f))).sort((a,b)=>a.street.localeCompare(b.street)||a.name.localeCompare(b.name));
+ $("list").replaceChildren(...show.map(c=>card(c,m)));
+ if(!show.length)$("list").append(el("p",db.cust.length?T("பொருத்தமானவர் யாரும் இல்லை.","No matching customers."):T("இன்னும் யாரும் இல்லை. ➕ புதியவர் அழுத்திச் சேர்க்கவும்.","No customers yet. Tap ➕ Add."),"card mut"));
+ const sel=$("pack").value;$("pack").replaceChildren(new Option(T("Package தேர்வு செய்யவும்","Select package"),""),...db.packs.map(p=>new Option(`${p.name} - ₹${p.price}`,p.name)));$("pack").value=sel;
+ $("chlist").replaceChildren(...db.channels.map((p,k)=>{const d=el("div",null,"card row between");d.append(el("span",`${p.name} - ₹${p.price}`));
+  if(delId==="h"+k)d.append(btn(T("நீக்க உறுதி","Confirm delete"),()=>{db.channels.splice(k,1);delId=null;save();render();chPicker()},"danger"));else d.append(btn(T("நீக்கு","Delete"),()=>{delId="h"+k;render()}));return d}));
+ $("plist").replaceChildren(...db.packs.map((p,k)=>{const d=el("div",null,"card row between");d.append(el("span",`${p.name} - ₹${p.price}`));
+  if(delId==="k"+k)d.append(btn(T("நீக்க உறுதி","Confirm delete"),()=>{db.packs.splice(k,1);delId=null;save();render()},"danger"));else d.append(btn(T("நீக்கு","Delete"),()=>{delId="k"+k;render()}));return d}))}
+["month","search","street","status"].forEach(id=>$(id).addEventListener("input",render));
+$("pack").onchange=()=>{const p=db.packs.find(x=>x.name===$("pack").value);if(p)$("amount").value=p.price;showTotal()};
+let picks=[];
+function showTotal(){$("total").textContent="₹"+total({amount:Number($("amount").value)||0,ch:picks})}
+function chPicker(){const all=[...picks,...db.channels.filter(x=>!picks.some(y=>y.name===x.name))].sort((a,b)=>a.name.localeCompare(b.name));
+ $("chpick").replaceChildren(...all.map(x=>{const l=el("label"),i=el("input");i.type="checkbox";i.checked=picks.some(y=>y.name===x.name);i.onchange=()=>{picks=i.checked?[...picks,{...x}]:picks.filter(y=>y.name!==x.name);showTotal()};l.append(i,el("span",`${x.name} - ₹${x.price}`));return l}));
+ if(!all.length)$("chpick").append(el("div",T("📦 Package பக்கத்தில் channel சேர்க்கவும்.","Add channels in the 📦 Package tab."),"mut"));showTotal()}
+$("amount").addEventListener("input",showTotal);
+function resetForm(){picks=[];editId=null;$("cform").reset();$("formTitle").textContent=T("புதிய வாடிக்கையாளர்","New customer");$("cancel").hidden=true;const x=$("delc");if(x)x.remove();chPicker()}
+function edit(c){resetForm();editId=c.id;tab("add");$("formTitle").textContent=T("விவரம் திருத்து","Edit customer");$("cancel").hidden=false;
+ $("box").value=c.box||"";$("name").value=c.name;$("st").value=c.street;$("phone").value=c.phone;$("wapp").value=c.wapp;
+ if(![...$("pack").options].some(o=>o.value===c.pack))$("pack").add(new Option(c.pack,c.pack));$("pack").value=c.pack;$("amount").value=c.amount;picks=(c.ch||[]).map(x=>({...x}));chPicker();
+ let sure=false;const b=btn(T("🗑️ இவரை நீக்கு","🗑️ Delete customer"),()=>{if(!sure){sure=true;b.textContent=T("வசூல் பதிவும் அழியும். மீண்டும் அழுத்தவும்","Payments will also be deleted. Tap again");return}db.cust=db.cust.filter(x=>x!==c);save();resetForm();render();tab("collect")},"danger");b.id="delc";$("cform").append(b)}
+$("cancel").onclick=()=>{resetForm();tab("collect")};
+$("cform").onsubmit=e=>{e.preventDefault();const box=$("box").value.trim().toUpperCase(),name=$("name").value.trim(),street=$("st").value.trim(),phone=clean($("phone").value),wapp=clean($("wapp").value)||phone,pack=$("pack").value,amount=Number($("amount").value);
+ if(!name||!street)return say(T("⚠️ பெயர், தெரு போடவும்.","⚠️ Enter name and street."));if(!phoneOk(phone)||!phoneOk(wapp))return say(T("⚠️ சரியான 10 இலக்க mobile number போடவும்.","⚠️ Enter a valid 10-digit mobile number."));if(!pack||!(amount>0))return say(T("⚠️ Package, தொகை போடவும்.","⚠️ Enter package and amount."));
+ if(box&&db.cust.some(c=>c.id!==editId&&(c.box||"")===box))return say(T("⚠️ இந்த Box number ஏற்கனவே உள்ளது.","⚠️ This box number already exists."));
+ const data={box,name,street,phone,wapp,pack,amount,ch:picks},old=db.cust.find(c=>c.id===editId);if(old)Object.assign(old,data);else db.cust.push({id:Date.now().toString(36),pay:{},...data});
+ const ok=save();resetForm();render();tab("collect");if(ok)say(T("✅ சேமிக்கப்பட்டது","✅ Saved"))};
+$("chform").onsubmit=e=>{e.preventDefault();const name=$("chname").value.trim(),price=Number($("chprice").value);if(!name||!(price>0))return say(T("⚠️ பெயர், விலை போடவும்.","⚠️ Enter name and price."));if(db.channels.some(p=>p.name===name))return say(T("⚠️ இந்தப் பெயர் ஏற்கனவே உள்ளது.","⚠️ This name already exists."));db.channels.push({name,price});save();$("chform").reset();say("");render();chPicker()};
+$("pform").onsubmit=e=>{e.preventDefault();const name=$("pname").value.trim(),price=Number($("pprice").value);if(!name||!(price>0))return say(T("⚠️ பெயர், விலை போடவும்.","⚠️ Enter name and price."));if(db.packs.some(p=>p.name===name))return say(T("⚠️ இந்தப் பெயர் ஏற்கனவே உள்ளது.","⚠️ This name already exists."));db.packs.push({name,price});save();$("pform").reset();say("");render()};
+$("lang").onchange=()=>{picks=[];db.lang=$("lang").value;const editing=db.cust.find(c=>c.id===editId),cur=document.querySelector("section:not([hidden])").id;applyLang();head();render();if(editing&&cur==="add")edit(editing);else{if(!editing&&cur!=="add")resetForm();say("")}save()};
+applyLang();chPicker();save();
+function head(){$("title").textContent="📺 "+(db.biz||T("கேபிள் பில் வசூல்","Cable Bill Collection"));$("sub").textContent=db.biz?T("கேபிள் பில் வசூல்","Cable Bill Collection"):T("Network Name போடவும் 👉","Add your network name 👉");document.title=db.biz||"கேபிள் பில் வசூல்"}
+function nameBox(show){$("nbox").hidden=!show;$("nedit").setAttribute("aria-expanded",show)}
+$("nedit").onclick=()=>{nameBox($("nbox").hidden);if(!$("nbox").hidden)$("biz").focus()};
+$("nsave").onclick=()=>{const v=$("biz").value.trim();if(!v)return say(T("⚠️ Network Name போடவும்.","⚠️ Enter your network name."));db.biz=v;const ok=save();head();render();nameBox(false);if(ok)say(T("✅ சேமிக்கப்பட்டது","✅ Saved"))};
+$("biz").value=db.biz||"";head();nameBox(!db.biz);
+$("bmake").onclick=()=>{const t=$("btext");t.value=JSON.stringify(db);const manual=()=>{t.select();say(T("Text-ஐ அழுத்திப் பிடித்து Copy செய்யவும்.","Press and hold the text to copy."))};try{navigator.clipboard.writeText(t.value).then(()=>say(T("✅ Copy ஆனது. பாதுகாப்பான இடத்தில் paste செய்யவும்.","✅ Copied. Paste it somewhere safe.")),manual)}catch(e){manual()}};
+$("brestore").onclick=()=>{try{const d=JSON.parse($("btext").value);if(!valid(d))throw 0;pending=d;$("confirm").hidden=false}catch(e){say(T("⚠️ Backup text முழுமையாக இல்லை அல்லது தவறு.","⚠️ Backup text is incomplete or wrong."))}};
+$("yes").onclick=()=>{db=pending;migrate();resetForm();applyLang();$("confirm").hidden=true;$("biz").value=db.biz||"";head();nameBox(!db.biz);save();render();say(T("✅ மீட்டெடுக்கப்பட்டது","✅ Restored"))};
+$("no").onclick=()=>{$("confirm").hidden=true};
+render();
+</script>
+
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
